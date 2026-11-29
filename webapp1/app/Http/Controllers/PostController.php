@@ -7,13 +7,22 @@ use App\Models\Category;
 use App\Http\Requests\StorePostRequest;
 use App\Http\Requests\UpdatePostRequest;
 use Exception;
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Gate;
 
-class PostController extends Controller
+class PostController extends Controller implements HasMiddleware
 {
 
+
+    // public static function middleware(): array
+    // {
+    //     return [
+    //         new Middleware('throttle:forms', only: ['store', 'update', 'destroy']),
+    //     ];
+    // }
 
     public function __construct()
     {
