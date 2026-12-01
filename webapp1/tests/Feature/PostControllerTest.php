@@ -61,10 +61,101 @@ it('should redirect you to login if you are not logged in and your trying to del
 
 it('should forbid you to delete a post if you are not the owner or an admin', function () {
 
-    $user = User::find(2);
+    $user = Post::find(1)->user;
+    $notUser = User::find($user->id == 3 ? 2 : $user->id + 1);
 
-    $this->actingAs($user)->delete('/posts/1')
+    $this->actingAs($notUser)->delete('/posts/1')
         ->assertForbidden()
     ;
 });
 
+it('should throttle your request if you make too many requests to create, update, or delete posts', function () {
+
+    $user = Post::find(1)->user;
+    $maxAttempts = 3;
+    $data = [
+        [
+            'title' => 'first post',
+            'body' => 'first body',
+            'name' => 'first',
+        ],
+        [
+            'title' => 'second post',
+            'body' => 'second body',
+            'name' => 'second',
+        ],
+        [
+            'title' => 'third post',
+            'body' => 'third body',
+            'name' => 'third',
+        ],
+        [
+            'title' => 'fourth post',
+            'body' => 'fourth body',
+            'name' => 'fourth',
+        ],
+    ];
+
+    $this->travel(61)->seconds();
+
+    for ($i = 0; $i < $maxAttempts; $i++) {
+        $post = $data[$i];
+        $postSlug =  str($post['title'])->lower()->slug('-');
+        $catSlug =  str($post['name'])->lower()->slug('-');
+
+        $this->actingAs($user)->post('/posts', $post)
+            ->assertRedirectToRoute('posts.show', ['category' => $catSlug, 'post' => $postSlug]);
+    }
+
+    $this->actingAs($user)->post('/posts', $data[3])->assertSessionHasErrors([
+        'throttle' => 'Too many attempts. Please try again in 60 seconds.'
+    ])->assertStatus(302);
+
+
+    $posts = $user->posts;
+
+    $this->travel(61)->seconds();
+
+    for ($i = 0; $i < $maxAttempts; $i++) {
+        $post = [
+            'title' => "updated title $i",
+            'body' => $posts[$i]->body,
+            'name' => $posts[$i]->category->name,
+        ];
+        $postSlug =  str($post['title'])->lower()->slug('-');
+        $catSlug =  str($post['name'])->lower()->slug('-');
+
+        $this->actingAs($user)->put("/posts/" . $posts[$i]->id, $post)
+
+            ->assertRedirectToRoute('posts.show', ['category' => $catSlug, 'post' => $postSlug]);
+    };
+
+    $post = [
+        'title' => "updated title $i",
+        'body' => $posts[0]->body,
+        'name' => $posts[0]->name,
+    ];
+
+
+    $this->actingAs($user)->put("/posts/" . $posts[0]->id, $post)
+        ->assertSessionHasErrors([
+            'throttle' => 'Too many attempts. Please try again in 60 seconds.'
+        ])->assertStatus(302);
+
+
+    $this->travel(61)->seconds();
+
+    for ($i = 0; $i < $maxAttempts; $i++) {
+
+        $this->actingAs($user)->delete("/posts/" . $posts[$i]->id)
+            ->assertOk()
+            ->assertJsonFragment(['message' => "post has been deleted?: 1"])
+        ;
+    };
+
+        $this->actingAs($user)->delete("/posts/" . $posts[3]->id)
+        ->assertSessionHasErrors([
+            'throttle' => 'Too many attempts. Please try again in 60 seconds.'
+        ])->assertStatus(302);
+
+});

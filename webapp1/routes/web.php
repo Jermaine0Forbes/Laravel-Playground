@@ -20,8 +20,8 @@ Route::resource('user', UserController::class)->names([
 ]);
 
 Route::resource('posts', PostController::class)
-->middleware(['auth', 'verified'])
-->withoutMiddlewareFor(['index', 'show'], ['auth', 'verified'])
+->middleware(['auth', 'verified', 'throttle:forms'])
+->withoutMiddlewareFor(['index', 'show'], ['auth', 'verified', 'throttle:forms'])
 ->names([
     "index" => "posts.list",
     "create" => "posts.create",

@@ -34,7 +34,7 @@ class AppServiceProvider extends ServiceProvider
         });
 
         RateLimiter::for('forms', function (Request $request) {
-            return Limit::perMinute(5)
+            return Limit::perMinute(3)
                 ->by($request->user()?->id ?: $request->ip())
                 ->response(function (Request $request, array $headers) {
                     $seconds = $headers['Retry-After'] ?? 60;

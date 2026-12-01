@@ -39,7 +39,7 @@ Posty: is an app that allows users to signup, create posts, and categories. And 
 - ~~implement update post logic~~
 - ~~refactor/organize code~~
 - ~~implement delete post logic~~
-- add ratelimits in login forms
+- ~~add ratelimits in login forms~~
 - create visit/history model
 - refactor/organize code
     - centralize tests to mock common functions hooks that are included in page

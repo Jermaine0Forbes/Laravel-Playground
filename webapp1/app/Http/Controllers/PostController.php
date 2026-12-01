@@ -13,21 +13,9 @@ use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Gate;
 
-class PostController extends Controller implements HasMiddleware
+class PostController extends Controller 
 {
 
-
-    // public static function middleware(): array
-    // {
-    //     return [
-    //         new Middleware('throttle:forms', only: ['store', 'update', 'destroy']),
-    //     ];
-    // }
-
-    public function __construct()
-    {
-        $this->middleware('throttle:forms')->only(['store', 'update', 'destroy']);
-    }
 
     /**
      * Display a listing of the resource.
