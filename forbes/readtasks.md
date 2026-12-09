@@ -7,7 +7,7 @@ A laundry list of items that I need to complete in order to make this app work j
 - ~~create/copy the controllers~~
 - ~~create/copy the views~~
 - ~~create/modify layout views for error pages~~
-- create/copy over routes
+- ~~create/copy over routes~~
 - create/copy over style sheets
 - configure vite to use sass/scss styles
 - add js files to app
