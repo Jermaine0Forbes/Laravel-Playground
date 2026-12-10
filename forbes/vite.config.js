@@ -6,7 +6,11 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
     plugins: [
         laravel({
-            input: ['resources/css/app.css', 'resources/js/app.js'],
+            input: [
+                'resources/sass/style/style.scss', 
+                'resources/sass/admin.scss', 
+                'resources/js/app.js'
+            ],
             refresh: true,
             fonts: [
                 bunny('Instrument Sans', {
@@ -14,8 +18,23 @@ export default defineConfig({
                 }),
             ],
         }),
+        
         tailwindcss(),
     ],
+        build: {
+        rollupOptions: {
+            output: {
+                assetFileNames: (assetInfo) => {
+                    // Check if the compiled asset is a CSS file
+                    if (assetInfo.names?.[0]?.endsWith('.css') || assetInfo.name?.endsWith('.css')) {
+                        return 'css/[name][extname]';
+                    }
+                    // Keep other assets (images, fonts) in the default folder
+                    return 'assets/[name][extname]';
+                },
+            },
+        },
+    },
     server: {
         watch: {
             ignored: ['**/storage/framework/views/**'],
