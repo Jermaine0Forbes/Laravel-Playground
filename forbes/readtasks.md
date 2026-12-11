@@ -9,7 +9,7 @@ A laundry list of items that I need to complete in order to make this app work j
 - ~~create/modify layout views for error pages~~
 - ~~create/copy over routes~~
 - ~~create/copy over style sheets~~
-- configure vite to use sass/scss styles
+- ~~configure vite to use sass/scss styles~~
 - add js files to app
 - add any images needed for app
 - install and check if certain packages are deprecated
